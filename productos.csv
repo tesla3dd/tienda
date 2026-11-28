@@ -1,0 +1,7 @@
+id,nombre,categoria,precio,stock,descripcion,incluye,foto,origen
+minisumo-3-cuchillas,Minisumo 3 cuchillas Campeón,Minisumo,120,3,Minisumo con tres cuchillas frontales. Texto de ejemplo: reemplázalo por la descripción real.,,,Fabricado
+minisumo-autonomo-pro,Robot minisumo autónomo profesional,Minisumo,150,2,Minisumo autónomo pensado para pasar de amateur a profesional. Texto de ejemplo.,,,Fabricado
+minisumo-rc-3-palas,Minisumo RC 3 palas amateur,Minisumo,85,5,Minisumo a radio control para empezar a competir. Texto de ejemplo.,Batería y radio control,,Fabricado
+robot-soccer-colegial,Equipo de robot soccer colegial 15 cm,Robot soccer,200,1,Equipo para torneos colegiales de robot soccer. Texto de ejemplo.,,,Fabricado
+robot-insecto-3d,Robot insecto 3D,Robots 3D,40,0,Robot insecto con piezas impresas en 3D. Texto de ejemplo.,,,Fabricado
+fly-more-combo,Fly More Combo (dron de segunda mano),Drones,450,1,Dron de segunda mano. Confirma el precio actual.,,,Reventa
