@@ -4,7 +4,7 @@ window.TIENDA_CONFIG = {
   lema: "Robots de competencia y robótica STEAM, hechos en Ecuador",
 
   // Número de WhatsApp con código de país, solo dígitos. Ejemplo: "593991234567"
-  whatsapp: "",
+  whatsapp: "593996998513",
 
   // Datos de contacto que se muestran al pagar
   contacto: {
@@ -20,5 +20,5 @@ window.TIENDA_CONFIG = {
   moneda: "USD",
 
   // Muestra un aviso de que los precios y el stock son de ejemplo. Ponlo en false al cargar tus datos reales.
-  datosDeEjemplo: true,
+  datosDeEjemplo: false,
 };
