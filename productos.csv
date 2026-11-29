@@ -2,6 +2,6 @@ id,nombre,categoria,precio,stock,descripcion,incluye,foto,origen
 minisumo-3-cuchillas,Minisumo 3 cuchillas Campeón,Minisumo,379,,,,,Fabricado
 minisumo-autonomo-pro,Robot minisumo autónomo profesional,Minisumo,349,,,,,Fabricado
 minisumo-rc-3-palas,Minisumo RC 3 palas amateur,Minisumo,249,,,Batería y radio control,,Fabricado
-robot-soccer-colegial,Equipo de robot soccer colegial 15 cm,Robot soccer,90,10,,,img/robot-soccer-colegial.jpg,Fabricado
+robot-soccer-colegial,Robot soccer colegial 15 cm (unidad),Robot soccer,90,10,,,img/robot-soccer-colegial.jpg,Fabricado
 robot-insecto-3d,Robot insecto 3D,Robots 3D,149,,,,,Fabricado
 fly-more-combo,Fly More Combo (dron de segunda mano),Drones,450,,,,,Reventa
