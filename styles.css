@@ -184,3 +184,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .cats li { font: 600 17px var(--font-display, inherit); padding-left: 14px; position: relative; }
 .cats li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .sep-torneo { border: 0; border-top: 1px dashed var(--line); margin: 36px 0 0; }
+.palmares { display: inline-block; line-height: 1.45; margin: -12px 0 24px; padding: 8px 14px; border-radius: 999px; background: rgba(245,197,66,.14); border: 1px solid rgba(245,197,66,.45); color: #ffe7a3; font-size: 14px; text-decoration: none; }
+.palmares strong { color: #f5c542; }
+.palmares:hover { background: rgba(245,197,66,.24); }
+@media (max-width: 760px) { .palmares { border-radius: 12px; } }
