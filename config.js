@@ -19,6 +19,9 @@ window.TIENDA_CONFIG = {
 
   moneda: "USD",
 
+  // Código de Google Analytics 4 (empieza con "G-"). Si está vacío, no se cuenta nada.
+  googleAnalytics: "",
+
   // Muestra un aviso de que los precios y el stock son de ejemplo. Ponlo en false al cargar tus datos reales.
   datosDeEjemplo: false,
 };
