@@ -58,9 +58,13 @@
       incluye: r.incluye || r.que_incluye || "",
       foto: r.foto || r["foto_(enlace)"] || "",
       origen: r.origen || "",
+      caracteristicas: lista(r.caracteristicas),
+      logros: lista(r.logros),
+      fotos: lista(r.fotos),
       orden: i
     };
   }
+  function lista(v) { return String(v || "").split("|").map(function (x) { return x.trim(); }).filter(Boolean); }
   function slug(s) { return normalizar(s).replace(/[^a-z0-9_]/g, "").replace(/_/g, "-"); }
 
   function cargar() {
@@ -74,7 +78,7 @@
       .then(function (t) {
         productos = parseCSV(t).map(aProducto).filter(function (p) { return p.nombre; });
         ajustarCarritoAlStock();
-        pintarCategorias(); pintarProductos(); pintarCarrito();
+        pintarCategorias(); pintarProductos(); pintarCarrito(); enrutar();
       })
       .catch(function () {
         $("resumen").textContent = "No se pudieron cargar los productos. Escríbenos por WhatsApp.";
@@ -105,8 +109,8 @@
     var nuevo = Math.max(0, Math.min(actual + delta, tope(p)));
     if (delta > 0 && nuevo === actual) { avisar("No hay más stock de este producto."); return; }
     if (nuevo === 0) delete carrito[id]; else carrito[id] = nuevo;
-    guardarCarrito(); pintarCarrito(); pintarProductos();
-    if (delta > 0) avisar("Agregado: " + p.nombre);
+    guardarCarrito(); pintarCarrito(); pintarProductos(); if (actualId) pintarDetalle(actualId);
+    if (delta > 0) avisar(delta > 1 ? "Agregados " + delta + ": " + p.nombre : "Agregado: " + p.nombre);
   }
   function lineas() {
     return Object.keys(carrito).map(function (id) {
@@ -178,21 +182,20 @@
       var card = document.createElement("article");
       card.className = "card";
       card.innerHTML =
-        '<div class="foto">' + (p.foto ? '<img loading="lazy" alt="">' : PH) +
-          (p.origen ? '<span class="origen"></span>' : "") + "</div>" +
+        '<a class="foto" href="#p/' + encodeURIComponent(p.id) + '" tabindex="-1" aria-hidden="true">' + (p.foto ? '<img loading="lazy" alt="">' : PH) +
+          (p.origen ? '<span class="origen"></span>' : "") + "</a>" +
         '<div class="card-body">' +
-          '<span class="cat"></span><h3></h3>' +
+          '<span class="cat"></span><h3><a class="ver" href="#p/' + encodeURIComponent(p.id) + '"></a></h3>' +
           (p.descripcion ? '<p class="desc"></p>' : "") +
-          (p.incluye ? '<p class="incluye"><b>Incluye:</b> <span></span></p>' : "") +
+          '<a class="mas" href="#p/' + encodeURIComponent(p.id) + '">Ver detalles →</a>' +
           '<div class="fila"><span class="precio"></span><span class="stock ' + st.cls + '"></span></div>' +
           '<button type="button" class="btn primary add"></button>' +
         "</div>";
       if (p.foto) { var im = card.querySelector("img"); im.src = p.foto; im.alt = p.nombre; }
       if (p.origen) card.querySelector(".origen").textContent = p.origen;
       card.querySelector(".cat").textContent = p.categoria;
-      card.querySelector("h3").textContent = p.nombre;
+      card.querySelector("h3 a").textContent = p.nombre;
       if (p.descripcion) card.querySelector(".desc").textContent = p.descripcion;
-      if (p.incluye) card.querySelector(".incluye span").textContent = p.incluye;
       card.querySelector(".precio").textContent = sinPrecio ? "Consultar" : dinero(p.precio);
       card.querySelector(".stock").textContent = st.txt;
       var btn = card.querySelector(".add");
@@ -267,6 +270,104 @@
     if (k.tiktok) li("TikTok", "@" + k.tiktok.split("@").pop(), k.tiktok);
   }
 
+  // ---------- Detalle de producto ----------
+  var actualId = null, cantDetalle = 1, fotoDetalle = 0, scrollLista = 0;
+
+  function pintarDetalle(id) {
+    var p = porId(id), cont = $("detalle");
+    if (!p) { cont.innerHTML = '<div class="wrap"><a class="volver" href="#catalogo">← Volver al catálogo</a><p class="vacio">Este producto ya no está disponible.</p></div>'; return; }
+    var st = etiquetaStock(p), enCarrito = carrito[p.id] || 0, libre = Math.max(0, tope(p) - enCarrito);
+    cantDetalle = Math.max(1, Math.min(cantDetalle, libre || 1));
+    var fotos = [p.foto].concat(p.fotos).filter(Boolean);
+    fotoDetalle = Math.min(fotoDetalle, Math.max(0, fotos.length - 1));
+    cont.innerHTML =
+      '<div class="wrap">' +
+        '<a class="volver" href="#catalogo">← Volver al catálogo</a>' +
+        '<div class="det-grid">' +
+          '<div class="det-fotos"><div class="det-foto">' + (fotos.length ? '<img alt="">' : PH) + '</div>' +
+            (fotos.length > 1 ? '<div class="det-miniaturas"></div>' : "") + '</div>' +
+          '<div class="det-info">' +
+            '<span class="cat"></span><h1 class="det-nombre"></h1>' +
+            '<div class="fila"><span class="precio"></span><span class="stock ' + st.cls + '"></span></div>' +
+            '<div class="det-compra">' +
+              '<div class="cant" role="group" aria-label="Cantidad"><button type="button" aria-label="Menos">−</button><output></output><button type="button" aria-label="Más">+</button></div>' +
+              '<button type="button" class="btn primary add"></button>' +
+            '</div>' +
+            '<p class="det-encarrito muted"></p>' +
+            (p.descripcion ? '<p class="det-desc"></p>' : "") +
+            (p.incluye ? '<div class="det-bloque"><h2>Incluye</h2><p class="det-incluye"></p></div>' : "") +
+            (p.caracteristicas.length ? '<div class="det-bloque"><h2>Características</h2><ul class="det-lista carac"></ul></div>' : "") +
+            (p.logros.length ? '<div class="det-bloque"><h2>Logros de este modelo</h2><ul class="det-lista logros-modelo"></ul></div>' : "") +
+            '<a class="btn ghost full det-wa" target="_blank" rel="noopener">Preguntar por WhatsApp</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    if (fotos.length) { var im = cont.querySelector(".det-foto img"); im.src = fotos[fotoDetalle]; im.alt = p.nombre; }
+    if (fotos.length > 1) {
+      var mini = cont.querySelector(".det-miniaturas");
+      fotos.forEach(function (f, k) {
+        var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Foto " + (k + 1));
+        b.setAttribute("aria-pressed", String(k === fotoDetalle));
+        var i = document.createElement("img"); i.src = f; i.alt = ""; b.appendChild(i);
+        b.addEventListener("click", function () { fotoDetalle = k; pintarDetalle(id); });
+        mini.appendChild(b);
+      });
+    }
+    cont.querySelector(".cat").textContent = p.categoria;
+    cont.querySelector(".det-nombre").textContent = p.nombre;
+    cont.querySelector(".precio").textContent = p.precio == null ? "Consultar" : dinero(p.precio);
+    cont.querySelector(".stock").textContent = st.txt;
+    if (p.descripcion) cont.querySelector(".det-desc").textContent = p.descripcion;
+    if (p.incluye) cont.querySelector(".det-incluye").textContent = p.incluye;
+    function llenar(sel, arr) { var ul = cont.querySelector(sel); arr.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); }
+    if (p.caracteristicas.length) llenar(".carac", p.caracteristicas);
+    if (p.logros.length) llenar(".logros-modelo", p.logros);
+    cont.querySelector(".det-encarrito").textContent = enCarrito ? "Tienes " + enCarrito + " en el carrito." : "";
+
+    var out = cont.querySelector(".cant output"), bs = cont.querySelectorAll(".cant button"), btn = cont.querySelector(".add");
+    var bloqueado = p.precio == null || p.stock === 0 || libre === 0;
+    out.textContent = bloqueado ? 0 : cantDetalle;
+    bs[0].disabled = bloqueado || cantDetalle <= 1;
+    bs[1].disabled = bloqueado || cantDetalle >= libre;
+    bs[0].addEventListener("click", function () { cantDetalle--; pintarDetalle(id); });
+    bs[1].addEventListener("click", function () { cantDetalle++; pintarDetalle(id); });
+    if (p.precio == null) { btn.textContent = "Precio por confirmar"; btn.disabled = true; }
+    else if (p.stock === 0) { btn.textContent = "Agotado"; btn.disabled = true; }
+    else if (libre === 0) { btn.textContent = "Ya tienes todo el stock"; btn.disabled = true; }
+    else {
+      btn.textContent = "Agregar al carrito · " + dinero(p.precio * cantDetalle);
+      btn.addEventListener("click", function () { var n = cantDetalle; cantDetalle = 1; agregar(p.id, n); });
+    }
+    var num = String(C.whatsapp || "").replace(/\D/g, ""), wa = cont.querySelector(".det-wa");
+    if (num) wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent("Hola " + (C.nombre || "") + ", tengo una consulta sobre: " + p.nombre + "\n" + location.href);
+    else wa.hidden = true;
+    document.title = p.nombre + " · " + (C.nombre || "Tienda");
+  }
+
+  function enrutar() {
+    var m = location.hash.match(/^#p\/(.+)$/);
+    var lista = document.querySelectorAll(".vista-lista");
+    if (m) {
+      if (!actualId) scrollLista = window.scrollY;
+      var id = decodeURIComponent(m[1]);
+      if (id !== actualId) { cantDetalle = 1; fotoDetalle = 0; }
+      actualId = id;
+      lista.forEach(function (e) { e.hidden = true; });
+      $("detalle").hidden = false;
+      if (productos.length) pintarDetalle(id);
+      window.scrollTo(0, 0);
+    } else {
+      var venia = actualId; actualId = null;
+      $("detalle").hidden = true;
+      lista.forEach(function (e) { e.hidden = e.id === "avisoEjemplo" ? !C.datosDeEjemplo : false; });
+      document.title = (C.nombre || "Tesla 3D") + " Tienda";
+      var dest = location.hash && document.getElementById(location.hash.slice(1));
+      if (venia && location.hash === "#catalogo") window.scrollTo(0, scrollLista);
+      else if (dest) dest.scrollIntoView();
+    }
+  }
+  window.addEventListener("hashchange", enrutar);
+
   // ---------- Panel ----------
   function abrir(si) {
     $("carrito").classList.toggle("abierto", si);
@@ -291,5 +392,6 @@
 
   pintarContacto();
   pintarCarrito();
+  enrutar();
   cargar();
 })();
