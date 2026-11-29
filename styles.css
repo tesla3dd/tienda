@@ -183,3 +183,4 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .cats { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 .cats li { font: 600 17px var(--font-display, inherit); padding-left: 14px; position: relative; }
 .cats li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.sep-torneo { border: 0; border-top: 1px dashed var(--line); margin: 36px 0 0; }
