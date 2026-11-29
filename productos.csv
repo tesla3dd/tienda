@@ -1,6 +1,6 @@
 id,nombre,categoria,precio,stock,descripcion,incluye,foto,origen
 minisumo-3-cuchillas,Minisumo Autónomo 3 Cuchillas Profesional,Minisumo,379,5,,,img/minisumo-autonomo-3-cuchillas.jpg,Fabricado
-minisumo-autonomo-pro,Robot minisumo autónomo profesional,Minisumo,349,5,,,,Fabricado
+minisumo-autonomo-pro,Minisumo Autónomo con Banderas Profesional,Minisumo,349,5,,,,Fabricado
 minisumo-rc-3-palas,Minisumo RC 3 palas amateur,Minisumo,249,5,,"Radio control, batería y 3 palas",img/minisumo-rc-3-palas.jpg,Fabricado
 robot-soccer-colegial,Robot soccer colegial 15 cm (unidad),Robot soccer,90,10,,,img/robot-soccer-colegial.jpg,Fabricado
 robot-insecto-3d,Robot insecto 3D,Robots 3D,149,5,,,img/robot-insecto-3d.jpg,Fabricado
