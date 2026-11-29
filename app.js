@@ -397,7 +397,7 @@
       var venia = actualId; actualId = null;
       $("detalle").hidden = true;
       lista.forEach(function (e) { e.hidden = e.id === "avisoEjemplo" ? !C.datosDeEjemplo : false; });
-      document.title = (C.nombre || "Tesla 3D") + " Tienda";
+      document.title = (C.nombre || "Tesla 3D Robotics") + " Tienda";
       var dest = location.hash && document.getElementById(location.hash.slice(1));
       if (venia && location.hash === "#catalogo") window.scrollTo(0, scrollLista);
       else if (dest) dest.scrollIntoView();

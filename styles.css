@@ -242,3 +242,5 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .card .cuenta-txt { font-size: 14px; }
 .card.es-pronto .precio { font-size: 16px; }
 .det-compra.pronto .cant { display: none; }
+.logo span { white-space: nowrap; }
+@media (max-width: 420px) { .logo { font-size: 17px; gap: 8px; } .logo svg { width: 26px; height: 26px; } .cart-btn span { display: none; } .cart-btn { padding: 8px 12px; } }

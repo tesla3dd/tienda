@@ -1,6 +1,6 @@
 // Configuración de la tienda. Este es el único archivo que necesitas tocar.
 window.TIENDA_CONFIG = {
-  nombre: "Tesla 3D",
+  nombre: "Tesla 3D Robotics",
   lema: "Robots de competencia y robótica STEAM, hechos en Ecuador",
 
   // Número de WhatsApp con código de país, solo dígitos. Ejemplo: "593991234567"
