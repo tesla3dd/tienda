@@ -121,6 +121,14 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .logros article { border-top: 3px solid var(--accent); padding-top: 14px; }
 .logros h3 { font-size: 18px; margin: 8px 0 6px; }
 .logros p { color: var(--muted); margin: 0; font-size: 14px; }
+.torneo { margin-top: 22px; }
+.torneo h3 { font-size: 20px; margin: 8px 0 4px; }
+.torneo p { color: var(--muted); margin: 0; font-size: 14px; }
+.logros { grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); }
+.logro img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
+.tag.oro, .tag.plata { padding: 3px 8px; border-radius: 999px; }
+.tag.oro { background: #f5c542; color: #3a2a00; }
+.tag.plata { background: #cfd6de; color: #22303c; }
 .tag { font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 
 .pie { padding-block: 40px; }
