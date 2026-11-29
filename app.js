@@ -450,13 +450,14 @@
   // ---------- Estadísticas (Google Analytics 4) ----------
   function iniciarAnalytics() {
     var id = String(C.googleAnalytics || "").trim();
-    if (!/^G-[A-Z0-9]+$/i.test(id)) return;
+    var esGTM = /^GTM-[A-Z0-9]+$/i.test(id);
+    if (!esGTM && !/^G-[A-Z0-9]+$/i.test(id)) return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag("js", new Date());
-    window.gtag("config", id, { anonymize_ip: true });
+    if (!esGTM) window.gtag("config", id);
     var sc = document.createElement("script"); sc.async = true;
-    sc.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    sc.src = "https://www.googletagmanager.com/" + (esGTM ? "gtm.js?id=" : "gtag/js?id=") + encodeURIComponent(id);
     document.head.appendChild(sc);
     window.addEventListener("hashchange", function () {
       var m = location.hash.match(/^#p\/(.+)$/);
