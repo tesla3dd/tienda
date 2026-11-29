@@ -180,6 +180,6 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
   html { scroll-behavior: auto; }
 }
 
-.otros-logros { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
-.otros-logros li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
-.otros-logros strong { font-size: 16px; }
+.cats { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.cats li { font: 600 17px var(--font-display, inherit); padding-left: 14px; position: relative; }
+.cats li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
