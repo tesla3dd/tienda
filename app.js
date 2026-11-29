@@ -2,6 +2,7 @@
   "use strict";
   var C = window.TIENDA_CONFIG || {};
   var CLAVE = "tesla3d-carrito-v1";
+  var CLAVE_CLI = "tesla3d-cliente-v1";
   var MAX_SIN_STOCK = 10; // tope por producto cuando el stock no está definido
 
   var productos = [];
@@ -148,6 +149,14 @@
     }).filter(Boolean);
   }
 
+  function cliente() {
+    return { nombre: $("cliNombre").value.trim(), ciudad: $("cliCiudad").value.trim(), pais: $("cliPais").value.trim() };
+  }
+  function datosOk() { var c = cliente(); return !!(c.nombre && c.ciudad && c.pais); }
+  function cargarCliente() {
+    try { var c = JSON.parse(localStorage.getItem(CLAVE_CLI)) || {}; if (c.nombre) $("cliNombre").value = c.nombre; if (c.ciudad) $("cliCiudad").value = c.ciudad; if (c.pais) $("cliPais").value = c.pais; } catch (e) {}
+  }
+  function guardarCliente() { try { localStorage.setItem(CLAVE_CLI, JSON.stringify(cliente())); } catch (e) {} }
   function mensajeWhatsapp(ls) {
     var total = ls.reduce(function (a, l) { return a + l.sub; }, 0);
     var t = "Hola " + (C.nombre || "") + ", deseo pagar este pedido:\n\n";
@@ -155,6 +164,8 @@
       t += "• " + l.cant + " x " + l.p.nombre + " (" + dinero(l.p.precio) + " c/u) = " + dinero(l.sub) + "\n";
     });
     t += "\nTotal: " + dinero(total) + " " + (C.moneda || "USD");
+    var c = cliente();
+    t += "\n\nMis datos:\nNombre: " + c.nombre + "\nCiudad: " + c.ciudad + "\nPaís: " + c.pais;
     t += "\n\n¿Me confirman stock, envío y forma de pago?";
     return t;
   }
@@ -274,7 +285,10 @@
     var a = $("pedirWhatsapp");
     var num = String(C.whatsapp || "").replace(/\D/g, "");
     $("sinNumero").hidden = !!num;
-    if (ls.length && num) {
+    var ok = datosOk();
+    $("faltanDatos").hidden = !ls.length || ok;
+    $("datosCliente").hidden = !ls.length;
+    if (ls.length && num && ok) {
       a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(mensajeWhatsapp(ls));
       a.removeAttribute("aria-disabled");
     } else {
@@ -427,6 +441,13 @@
   $("soloStock").addEventListener("change", function (e) { filtro.soloStock = e.target.checked; pintarProductos(); });
   $("orden").addEventListener("change", function (e) { filtro.orden = e.target.value; pintarProductos(); });
 
+  ["cliNombre", "cliCiudad", "cliPais"].forEach(function (id) {
+    $(id).addEventListener("input", function () { guardarCliente(); pintarCarrito(); });
+  });
+  $("pedirWhatsapp").addEventListener("click", function (e) {
+    if (this.getAttribute("aria-disabled") === "true") { e.preventDefault(); if (!datosOk()) { $("faltanDatos").hidden = false; $(cliente().nombre ? "cliCiudad" : "cliNombre").focus(); } }
+  });
+  cargarCliente();
   pintarContacto();
   pintarCarrito();
   enrutar();

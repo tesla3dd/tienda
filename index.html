@@ -170,7 +170,17 @@
   <div class="car-items" id="items"></div>
   <div class="car-foot">
     <div class="total"><span>Total</span><b id="total">$0.00</b></div>
+    <fieldset class="datos-cliente" id="datosCliente">
+      <legend>Tus datos para el pedido</legend>
+      <label>Nombre y apellido <input id="cliNombre" type="text" autocomplete="name" required maxlength="80"></label>
+      <div class="dos">
+        <label>Ciudad <input id="cliCiudad" type="text" autocomplete="address-level2" required maxlength="60"></label>
+        <label>País <input id="cliPais" type="text" autocomplete="country-name" value="Ecuador" required maxlength="60"></label>
+      </div>
+      <p class="nota">Tus datos solo van dentro del mensaje de WhatsApp. Esta página no los guarda en ningún servidor.</p>
+    </fieldset>
     <p class="nota">El envío y el pago se confirman por WhatsApp.</p>
+    <p class="nota alerta" id="faltanDatos" hidden>Completa tu nombre y tu ciudad para enviar el pedido.</p>
     <a class="btn primary full" id="pedirWhatsapp" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
     <p class="nota alerta" id="sinNumero" hidden>Falta configurar el número de WhatsApp de la tienda.</p>
     <button type="button" class="btn ghost full" id="vaciar">Vaciar carrito</button>
