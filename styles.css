@@ -228,3 +228,17 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .logros-modelo { list-style: none; padding-left: 0; }
 .logros-modelo li::before { content: "🏆 "; }
 @media (max-width: 760px) { .det-grid { grid-template-columns: 1fr; gap: 20px; } .det-compra .add { min-width: 0; } }
+
+/* Próximamente */
+.stock.pronto { color: #7a4d00; background: #ffe7a3; }
+.cuenta { border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.cuenta-tit { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.cuenta-txt { font: 700 17px var(--font-mono); font-variant-numeric: tabular-nums; }
+.cuenta-fecha { font-size: 12px; color: var(--muted); }
+.cuenta.grande { padding: 14px 16px; }
+.cuenta.grande .cuenta-txt { font-size: 26px; }
+.card.es-pronto { border-color: var(--accent); }
+.card.es-pronto .add { opacity: .7; }
+.card .cuenta-txt { font-size: 14px; }
+.card.es-pronto .precio { font-size: 16px; }
+.det-compra.pronto .cant { display: none; }

@@ -61,9 +61,39 @@
       caracteristicas: lista(r.caracteristicas),
       logros: lista(r.logros),
       fotos: lista(r.fotos),
+      desde: fecha(r.disponible_desde),
       orden: i
     };
   }
+  function fecha(v) {
+    v = String(v || "").trim(); if (!v) return null;
+    var d = new Date(/T/.test(v) ? v : v + "T00:00:00-05:00");
+    return isNaN(d) ? null : d;
+  }
+  function proximo(p) { return !!(p.desde && p.desde.getTime() > Date.now()); }
+  function cuenta(d) {
+    var ms = Math.max(0, d.getTime() - Date.now()), t = Math.floor(ms / 1000);
+    var dd = Math.floor(t / 86400), hh = Math.floor(t % 86400 / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60;
+    function z(n) { return (n < 10 ? "0" : "") + n; }
+    return { dias: dd, txt: dd + " d " + z(hh) + " h " + z(mm) + " min " + z(ss) + " s", fin: ms === 0 };
+  }
+  function htmlCuenta(p, grande) {
+    return '<div class="cuenta' + (grande ? " grande" : "") + '" data-hasta="' + p.desde.toISOString() + '"><span class="cuenta-tit">Disponible en</span><b class="cuenta-txt"></b><span class="cuenta-fecha"></span></div>';
+  }
+  function fechaLarga(d) {
+    try { return d.toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Guayaquil" }); } catch (e) { return d.toDateString(); }
+  }
+  function actualizarCuentas() {
+    var termino = false;
+    document.querySelectorAll("[data-hasta]").forEach(function (el) {
+      var c = cuenta(new Date(el.getAttribute("data-hasta")));
+      el.querySelector(".cuenta-txt").textContent = c.txt;
+      var f = el.querySelector(".cuenta-fecha"); if (f && !f.textContent) f.textContent = fechaLarga(new Date(el.getAttribute("data-hasta")));
+      if (c.fin) termino = true;
+    });
+    if (termino) { pintarProductos(); if (actualId) pintarDetalle(actualId); }
+  }
+  setInterval(actualizarCuentas, 1000);
   function lista(v) { return String(v || "").split("|").map(function (x) { return x.trim(); }).filter(Boolean); }
   function slug(s) { return normalizar(s).replace(/[^a-z0-9_]/g, "").replace(/_/g, "-"); }
 
@@ -97,14 +127,14 @@
   function ajustarCarritoAlStock() {
     Object.keys(carrito).forEach(function (id) {
       var p = porId(id);
-      if (!p || p.precio == null) { delete carrito[id]; return; }
+      if (!p || p.precio == null || proximo(p)) { delete carrito[id]; return; }
       carrito[id] = Math.min(carrito[id], tope(p));
       if (carrito[id] <= 0) delete carrito[id];
     });
     guardarCarrito();
   }
   function agregar(id, delta) {
-    var p = porId(id); if (!p) return;
+    var p = porId(id); if (!p || proximo(p)) return;
     var actual = carrito[id] || 0;
     var nuevo = Math.max(0, Math.min(actual + delta, tope(p)));
     if (delta > 0 && nuevo === actual) { avisar("No hay más stock de este producto."); return; }
@@ -146,7 +176,7 @@
   var PH = '<svg class="ph" viewBox="0 0 64 48" aria-hidden="true"><rect x="8" y="14" width="48" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="40" r="5" fill="currentColor"/><circle cx="46" cy="40" r="5" fill="currentColor"/><path d="M4 30h6M54 30h6" stroke="currentColor" stroke-width="3"/></svg>';
 
   function etiquetaStock(p) {
-    var enCarrito = carrito[p.id] || 0;
+    if (proximo(p)) return { cls: "pronto", txt: "Próximamente" };
     if (p.stock == null) return { cls: "bajo", txt: "Consultar stock" };
     if (p.stock === 0) return { cls: "agotado", txt: "Agotado" };
     if (p.stock <= 2) return { cls: "bajo", txt: "Quedan " + p.stock };
@@ -187,6 +217,7 @@
         '<div class="card-body">' +
           '<span class="cat"></span><h3><a class="ver" href="#p/' + encodeURIComponent(p.id) + '"></a></h3>' +
           (p.descripcion ? '<p class="desc"></p>' : "") +
+          (proximo(p) ? htmlCuenta(p) : "") +
           '<a class="mas" href="#p/' + encodeURIComponent(p.id) + '">Ver detalles →</a>' +
           '<div class="fila"><span class="precio"></span><span class="stock ' + st.cls + '"></span></div>' +
           '<button type="button" class="btn primary add"></button>' +
@@ -196,10 +227,11 @@
       card.querySelector(".cat").textContent = p.categoria;
       card.querySelector("h3 a").textContent = p.nombre;
       if (p.descripcion) card.querySelector(".desc").textContent = p.descripcion;
-      card.querySelector(".precio").textContent = sinPrecio ? "Consultar" : dinero(p.precio);
+      card.querySelector(".precio").textContent = sinPrecio ? (proximo(p) ? "Por anunciar" : "Consultar") : dinero(p.precio);
       card.querySelector(".stock").textContent = st.txt;
       var btn = card.querySelector(".add");
-      if (sinPrecio) { btn.textContent = "Precio por confirmar"; btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
+      if (proximo(p)) { card.classList.add("es-pronto"); btn.textContent = "Muy pronto"; btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
+      else if (sinPrecio) { btn.textContent = "Precio por confirmar"; btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
       else if (p.stock === 0) { btn.textContent = "Agotado"; btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
       else if (lleno) { btn.textContent = "Ya tienes todo el stock (" + enCarrito + ")"; btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
       else {
@@ -208,6 +240,7 @@
       }
       grid.appendChild(card);
     });
+    actualizarCuentas();
   }
 
   function pintarCarrito() {
@@ -289,7 +322,8 @@
           '<div class="det-info">' +
             '<span class="cat"></span><h1 class="det-nombre"></h1>' +
             '<div class="fila"><span class="precio"></span><span class="stock ' + st.cls + '"></span></div>' +
-            '<div class="det-compra">' +
+            (proximo(p) ? htmlCuenta(p, true) : "") +
+            '<div class="det-compra' + (proximo(p) ? " pronto" : "") + '">' +
               '<div class="cant" role="group" aria-label="Cantidad"><button type="button" aria-label="Menos">−</button><output></output><button type="button" aria-label="Más">+</button></div>' +
               '<button type="button" class="btn primary add"></button>' +
             '</div>' +
@@ -315,7 +349,7 @@
     }
     cont.querySelector(".cat").textContent = p.categoria;
     cont.querySelector(".det-nombre").textContent = p.nombre;
-    cont.querySelector(".precio").textContent = p.precio == null ? "Consultar" : dinero(p.precio);
+    cont.querySelector(".precio").textContent = p.precio == null ? (proximo(p) ? "Precio por anunciar" : "Consultar") : dinero(p.precio);
     cont.querySelector(".stock").textContent = st.txt;
     if (p.descripcion) cont.querySelector(".det-desc").textContent = p.descripcion;
     if (p.incluye) cont.querySelector(".det-incluye").textContent = p.incluye;
@@ -325,13 +359,14 @@
     cont.querySelector(".det-encarrito").textContent = enCarrito ? "Tienes " + enCarrito + " en el carrito." : "";
 
     var out = cont.querySelector(".cant output"), bs = cont.querySelectorAll(".cant button"), btn = cont.querySelector(".add");
-    var bloqueado = p.precio == null || p.stock === 0 || libre === 0;
+    var bloqueado = proximo(p) || p.precio == null || p.stock === 0 || libre === 0;
     out.textContent = bloqueado ? 0 : cantDetalle;
     bs[0].disabled = bloqueado || cantDetalle <= 1;
     bs[1].disabled = bloqueado || cantDetalle >= libre;
     bs[0].addEventListener("click", function () { cantDetalle--; pintarDetalle(id); });
     bs[1].addEventListener("click", function () { cantDetalle++; pintarDetalle(id); });
-    if (p.precio == null) { btn.textContent = "Precio por confirmar"; btn.disabled = true; }
+    if (proximo(p)) { btn.textContent = "Muy pronto"; btn.disabled = true; }
+    else if (p.precio == null) { btn.textContent = "Precio por confirmar"; btn.disabled = true; }
     else if (p.stock === 0) { btn.textContent = "Agotado"; btn.disabled = true; }
     else if (libre === 0) { btn.textContent = "Ya tienes todo el stock"; btn.disabled = true; }
     else {
@@ -339,9 +374,11 @@
       btn.addEventListener("click", function () { var n = cantDetalle; cantDetalle = 1; agregar(p.id, n); });
     }
     var num = String(C.whatsapp || "").replace(/\D/g, ""), wa = cont.querySelector(".det-wa");
-    if (num) wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent("Hola " + (C.nombre || "") + ", tengo una consulta sobre: " + p.nombre + "\n" + location.href);
+    if (proximo(p)) wa.textContent = "Quiero que me avisen cuando salga";
+    if (num) wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent("Hola " + (C.nombre || "") + (proximo(p) ? ", quiero que me avisen cuando esté disponible: " : ", tengo una consulta sobre: ") + p.nombre + "\n" + location.href);
     else wa.hidden = true;
     document.title = p.nombre + " · " + (C.nombre || "Tienda");
+    actualizarCuentas();
   }
 
   function enrutar() {
