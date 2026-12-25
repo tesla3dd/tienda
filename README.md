@@ -9,6 +9,7 @@ Tienda estática para GitHub Pages: catálogo con stock, carrito con total y ped
   `id, nombre, categoria, precio, stock, descripcion, incluye, foto, origen`.
   - `stock` vacío = "Consultar stock". `precio` vacío = "Precio por confirmar" (no se puede agregar al carrito).
 - El stock **no baja solo**: actualízalo cuando confirmes una venta por WhatsApp.
+- **Adorno navideño**: `navidad` en `config.js`. Se quita solo al pasar la fecha `hasta`; con `activo: false` se quita de inmediato.
 
 ## Publicar
 
