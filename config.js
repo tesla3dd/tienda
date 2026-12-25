@@ -24,4 +24,8 @@ window.TIENDA_CONFIG = {
 
   // Muestra un aviso de que los precios y el stock son de ejemplo. Ponlo en false al cargar tus datos reales.
   datosDeEjemplo: false,
+
+  // Adorno navideño: se muestra entre estas fechas (hora de Ecuador, ambas incluidas) y luego se quita solo.
+  // Para quitarlo antes, pon activo en false. Para otro año, cambia las fechas.
+  navidad: { activo: true, desde: "2026-12-01", hasta: "2027-01-06" },
 };

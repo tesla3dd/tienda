@@ -256,3 +256,21 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .datos-cliente .nota { margin: 0; font-size: 12px; }
 .datos-cliente[hidden] { display: none; }
 .aviso-analytics { font-size: 12px; margin: 18px 0 0; }
+
+/* Adorno navideño (navidad.js agrega la clase solo entre las fechas de config.js) */
+.navidad main { position: relative; }
+.guirnalda { position: absolute; top: 0; left: 0; right: 0; height: 40px; display: flex; overflow: hidden; pointer-events: none; }
+.guirnalda svg { flex: none; display: block; }
+.guirnalda .cable, .guirnalda .patas { fill: none; stroke: #7f8cab; stroke-width: 1.4; }
+.led.rojo { fill: #ff4d4d; }
+.led.verde { fill: #2fcf74; }
+.led.ambar { fill: #ffb82e; }
+.led.azul { fill: #5b8cff; }
+.led .halo { opacity: .3; animation: destello 3.6s ease-in-out calc(var(--i) * -.6s) infinite; }
+@keyframes destello { 0%, 100% { opacity: .1; } 50% { opacity: .5; } }
+.navidad .hero { padding-top: 64px; }
+.navidad .detalle { padding-top: 56px; }
+.navidad .eyebrow { color: #ffd77a; font-size: 14px; letter-spacing: .02em; text-transform: none; }
+.gorro.a { animation: empuje 2.4s ease-in-out infinite; }
+.gorro.b { animation: empuje 2.4s ease-in-out infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .led .halo, .gorro.a, .gorro.b { animation: none; } }
