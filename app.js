@@ -63,6 +63,7 @@
       logros: lista(r.logros),
       fotos: lista(r.fotos),
       desde: fecha(r.disponible_desde),
+      sinFecha: !!String(r.disponible_desde || "").trim() && !fecha(r.disponible_desde), // p. ej. "proximamente"
       orden: i
     };
   }
@@ -71,7 +72,7 @@
     var d = new Date(/T/.test(v) ? v : v + "T00:00:00-05:00");
     return isNaN(d) ? null : d;
   }
-  function proximo(p) { return !!(p.desde && p.desde.getTime() > Date.now()); }
+  function proximo(p) { return p.sinFecha || !!(p.desde && p.desde.getTime() > Date.now()); }
   function cuenta(d) {
     var ms = Math.max(0, d.getTime() - Date.now()), t = Math.floor(ms / 1000);
     var dd = Math.floor(t / 86400), hh = Math.floor(t % 86400 / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60;
@@ -79,6 +80,7 @@
     return { dias: dd, txt: dd + " d " + z(hh) + " h " + z(mm) + " min " + z(ss) + " s", fin: ms === 0 };
   }
   function htmlCuenta(p, grande) {
+    if (!p.desde) return ""; // próximamente sin fecha: no hay cuenta regresiva
     return '<div class="cuenta' + (grande ? " grande" : "") + '" data-hasta="' + p.desde.toISOString() + '"><span class="cuenta-tit">Disponible en</span><b class="cuenta-txt"></b><span class="cuenta-fecha"></span></div>';
   }
   function fechaLarga(d) {
