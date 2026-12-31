@@ -12,7 +12,7 @@ Tienda estática para GitHub Pages: catálogo con stock, carrito con total y ped
     (`2027-01-31`) hay cuenta regresiva y, al llegar, **se vuelve comprable solo** si tiene precio y stock.
     Para ponerlo a la venta, borra ese valor y escribe el stock real.
 - El stock **no baja solo**: actualízalo cuando confirmes una venta por WhatsApp.
-- **Adorno navideño**: `navidad` en `config.js`. Se quita solo al pasar la fecha `hasta`; con `activo: false` se quita de inmediato.
+- **Adorno de Año Nuevo**: `anioNuevo` en `config.js`. Se quita solo al pasar la fecha `hasta`; con `activo: false` se quita de inmediato.
 
 ## Publicar
 
