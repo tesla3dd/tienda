@@ -257,20 +257,34 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap:
 .datos-cliente[hidden] { display: none; }
 .aviso-analytics { font-size: 12px; margin: 18px 0 0; }
 
-/* Adorno navideño (navidad.js agrega la clase solo entre las fechas de config.js) */
-.navidad main { position: relative; }
-.guirnalda { position: absolute; top: 0; left: 0; right: 0; height: 40px; display: flex; overflow: hidden; pointer-events: none; }
-.guirnalda svg { flex: none; display: block; }
-.guirnalda .cable, .guirnalda .patas { fill: none; stroke: #7f8cab; stroke-width: 1.4; }
-.led.rojo { fill: #ff4d4d; }
-.led.verde { fill: #2fcf74; }
-.led.ambar { fill: #ffb82e; }
-.led.azul { fill: #5b8cff; }
-.led .halo { opacity: .3; animation: destello 3.6s ease-in-out calc(var(--i) * -.6s) infinite; }
-@keyframes destello { 0%, 100% { opacity: .1; } 50% { opacity: .5; } }
-.navidad .hero { padding-top: 64px; }
-.navidad .detalle { padding-top: 56px; }
-.navidad .eyebrow { color: #ffd77a; font-size: 14px; letter-spacing: .02em; text-transform: none; }
-.gorro.a { animation: empuje 2.4s ease-in-out infinite; }
-.gorro.b { animation: empuje 2.4s ease-in-out infinite reverse; }
-@media (prefers-reduced-motion: reduce) { .led .halo, .gorro.a, .gorro.b { animation: none; } }
+/* Año Nuevo (anio-nuevo.js agrega la clase solo entre las fechas de config.js) */
+.anio-nuevo .hero { position: relative; overflow: hidden; }
+.anio-nuevo .hero-grid { position: relative; }
+.anio-nuevo .eyebrow { color: #ffd166; font-size: 14px; letter-spacing: .02em; text-transform: none; margin-bottom: 4px; }
+.anio { margin-bottom: 24px; }
+.anio p { margin: 0; }
+.anio-num { display: flex; font: 700 clamp(104px, 15vw, 176px)/1 var(--font-display); color: #ffd166; letter-spacing: -.02em; }
+.rodillo { display: block; height: 1em; overflow: hidden; }
+.rodillo > span { display: block; transform: translateY(-1em); animation: rodar 9s cubic-bezier(.7, 0, .2, 1) infinite; }
+.rodillo i { display: block; height: 1em; font-style: normal; }
+.ya-es .rodillo > span { animation-iteration-count: 1; }
+@keyframes rodar { 0%, 14% { transform: translateY(0); } 24%, 97% { transform: translateY(-1em); } 100% { transform: translateY(-1em); } }
+.anio-txt { font-size: 16px; color: #dfe6fa; }
+.anio-txt b { font: 500 18px var(--font-mono); color: #fff; font-variant-numeric: tabular-nums; }
+.anio-nuevo .hero h1 { font-size: clamp(28px, 3.6vw, 42px); }
+.cielo { position: absolute; inset: 0; pointer-events: none; }
+.cielo svg { position: absolute; aspect-ratio: 1; margin: -60px 0 0 -60px; fill: currentColor; opacity: 0; animation: estallar 4.5s ease-out var(--r) infinite; }
+.cielo path { stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.cielo .corto { opacity: .55; }
+@keyframes estallar { 0% { opacity: 0; transform: scale(.1); } 12% { opacity: .75; } 40% { opacity: .5; transform: scale(1); } 62%, 100% { opacity: 0; transform: scale(1.08) translateY(6px); } }
+.sumo text { font: 700 19px var(--font-display); text-anchor: middle; }
+.sumo.nuevo rect { fill: #ffd166; }
+.sumo.nuevo text { fill: #0d1730; }
+.sumo.viejo rect { fill: #55607c; }
+.sumo.viejo text { fill: #eef2ff; }
+.sumo { animation: sacar 6s ease-in-out infinite; }
+.sumo.viejo { animation-name: salir; }
+@keyframes sacar { 0%, 12% { transform: none; } 55%, 88% { transform: translateX(32px); } 100% { transform: none; } }
+@keyframes salir { 0%, 12% { transform: none; opacity: 1; } 55% { transform: translateX(34px); opacity: 1; } 68%, 88% { transform: translateX(84px); opacity: 0; } 89% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rodillo > span, .cielo svg, .sumo { animation: none; } .cielo svg { opacity: .3; } }
+@media (max-width: 760px) { .cielo svg:nth-child(2), .cielo svg:nth-child(5) { display: none; } }
